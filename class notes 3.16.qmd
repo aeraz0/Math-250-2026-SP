@@ -38,3 +38,10 @@ Now version control is avalable to us. Go to Tools Project options project optio
 
 
 Next go to the git tab and check all the foles in the project, click commit add a commnet initila commit. In this case and click commit again. Chages are track.
+
+Since we've now added more comments, let's commit the changes. 
+
+It is possible to revert to previous commits. Do this with great caution! In the terminal, you type `git reset -- hard HEAD`. to go back one commit.
+
+
+
