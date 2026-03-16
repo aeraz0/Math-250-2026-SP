@@ -1,0 +1,85 @@
+---
+title: "sc"
+format: html
+editor: visual
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+
+scooby <- read_excel("scooby.xlsx")
+```
+
+The first graph demonstrates that Scooby and Shaggy are more useful than they are typically portrayed in the show. Although they are often treated as cowardly and incompetent, the data show that they actually participate in capturing a large share of the villains, exceeding the contributions of individual members of the rest of the gang. This supports the idea that their apparent fear often places them in situations that ultimately help resolve the mystery.
+
+```{r}
+scooby_shaggy_caught <- scooby %>%
+  summarise(
+    total =
+      sum(caught_shaggy, na.rm = TRUE) +
+      sum(caught_scooby, na.rm = TRUE)
+  )
+```
+
+```{r}
+total_catches <- scooby %>%
+  summarise(
+    total =
+      sum(caught_scooby, na.rm = TRUE) +
+      sum(caught_shaggy, na.rm = TRUE) +
+      sum(caught_fred, na.rm = TRUE) +
+      sum(caught_velma, na.rm = TRUE) +
+      sum(caught_daphnie, na.rm = TRUE)
+  )
+```
+
+```{r}
+caughts <- data.frame(
+  group = c("Scooby & Shaggy", "Rest of the Gang"),
+  count = c(
+    scooby_shaggy_caught$total,
+    total_catches$total - scooby_shaggy_caught$total
+  )
+)
+```
+
+```{r}
+ggplot(caughts, aes(x = group, y = count, fill = group)) +
+  geom_col() +
+  labs(
+    title = "Share of Villain Captures",
+    x = "",
+    y = "Percent of Captures"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+The second graph presents the average IMDb ratings of episodes, showing that overall episode quality remains consistently high. This suggests that episodes in which Scooby and Shaggy play an important role are not viewed as lower quality by audiences, reinforcing the conclusion that their contributions are both narratively and statistically significant.
+
+```{r}
+ggplot(scooby, aes(x = imdb)) +
+  geom_histogram(bins = 15, fill = "steelblue", color = "white") +
+  labs(
+    title = "Distribution of IMDb Ratings for Scooby-Doo Episodes",
+    x = "IMDb Rating",
+    y = "Number of Episodes"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+ggplot(scooby, aes(x = imdb)) +
+  geom_boxplot(fill = "skyblue") +
+  labs(
+    title = "Distribution of IMDb Ratings for Scooby-Doo Episodes",
+    y = "",
+    x = "IMDb Rating"
+  ) +
+  theme_minimal()
+```

@@ -1,0 +1,52 @@
+---
+title: "Class Notes 3.1"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+library(gt)
+
+airport_data_speeds <- read_excel("airport_data_speeds.xlsx")
+
+```
+
+## Practice with pivots, plots, etc.
+
+```{r}
+airport_tidy <- airport_data_speeds %>%
+  pivot_longer(
+    cols = c(VERIZON, SPRINT, `AT&T`, `T-MOBILE`),
+    names_to = "carrier",
+    values_to = "speed")
+
+airport_tidy
+```
+
+## Problem 1
+
+Tidy the data and then recreate the following plot as closely as possible.
+
+```{r}
+airport_tidy %>%
+  ggplot(
+    aes(x = speed, 
+        y = carrier, 
+        fill = carrier))+
+  geom_boxplot()+
+  labs(
+    x = "Speed",
+    y = "Carrier")+
+  theme_minimal() +
+  theme(legend.position = "none")+
+  scale_fill_brewer(palette = "Dark2")
+```
+
+## Problem 2 
+

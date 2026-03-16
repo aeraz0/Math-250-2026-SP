@@ -1,0 +1,84 @@
+---
+title: "Class notes 2.6"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+```
+
+## Types of missing data
+
+Missing data is complicated. Let's look at the 'msleep' set as an example.
+
+```{r}
+#| message: false
+
+glimpse(msleep)
+```
+
+This is a sample, so some mammals are already missing.Additionally there are NA in the set. Types of missing data:
+
+-   Missing completly at random. This might be due to random sampling. There's no difference between missing observations and non-missing one except that we don't have the data.
+
+## Some basic tools for considering missing data
+
+Identify missing observations?
+
+```{r}
+is.na(msleep$conservation)
+!is.na(msleep$conservation) #not missing !=not 
+```
+
+Count missing values:
+
+```{r}
+sum(is.na(msleep$conservation))
+mean(is.na(msleep$conservation))
+```
+
+When doing a data analysis (especially in this class), get into the habit of commenting on missingness in your variables of interest.It's not a good practice to silently drop NAs.
+
+## Data wrangling
+
+We'll use "scooby" as an example
+
+```{r}
+scooby <- read_excel('scooby.xlsx')
+
+```
+
+Suppose I only want episodes in the CW. The primary tool is 'dplyr::filter'.
+
+```{r}
+filter(scooby,network == 'The CW')
+
+```
+
+Or just episodes imb at least 8
+
+```{r}
+filter(scooby,imdb >= 8)
+```
+
+or both:
+
+```{r}
+filter(scooby,
+       network == 'The CW',
+       imdb >= 8)
+```
+
+None at all.
+
+keep only missing observations:
+
+```{r}
+filter(scooby, is.na(imdb))
+```

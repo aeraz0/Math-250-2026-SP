@@ -1,0 +1,155 @@
+---
+title: "Exam 1"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(gt)
+
+billboard <- readr::read_csv("billboard.csv")
+```
+
+## Problem 1
+
+Write a short paragraph giving background on this data set. Who collected it and why? Learn how to incorporate a footnote in a Quarto document and add one (or more) citing a source for the information you provide1. Include a clickable link in this footnote.
+
+a. The `billboard` dataset has information on the songs that reach #1 on the Billboard Hot 100. It was compiled by Chris Dalla Riva while researching and writing 'Uncharted Territory: What Numbers Tell Us about the Biggest Hit Songs and Ourselves, and it also powers his newsletter Can’t Get Much Higher.' All of that started because 7 years ago he decided that he was going to listen to every number one hit. Along the way, he collected an absurd amount of information about each song. Using that information, he wrote a data-driven history of popular music covering 1958 through today.[^1]
+
+
+## Problem 2 
+
+
+A **falsetto** is a vocal register used to sing pitches higher than a singer’s normal (modal) voice, often producing a lighter, airy tone.[^2]
+
+
+```{r}
+
+falsetto <- billboard %>%
+  filter(falsetto_vocal == 1) %>%
+  select(
+    song,
+    artist,
+    weeks_at_number_one,
+    date,
+    overall_rating) %>%
+  arrange(desc(weeks_at_number_one), date) %>%
+  head(n = 10)%>%
+  mutate(
+    overall_rating = round(overall_rating, 2))
+
+falsetto %>%
+  gt() %>%
+  cols_label(
+    song = "Song Name",
+    artist = "Artist",
+    weeks_at_number_one = "Weeks at #1",
+    date = "Date",
+    overall_rating = "Overall Rating")
+```
+
+## Problem 3
+
+Assume that date refers to the `date` the song first hit number one on the charts. Add a column `last_day` to the set showing when each song ceased to be #1. For this question only, include just code, suppressing output in your rendered document.
+
+```{r}
+#| message: false
+#| warning: false
+
+billboard <- billboard %>% 
+  mutate(last_day = date + weeks(weeks_at_number_one))
+
+# That creates `last_day` assuming `date` is the first day the song reached #1, 
+# and then adds the full run length in weeks to get when it stopped being #1.
+```
+
+## Problem 4
+
+Recreate the following plot as closely as possible.
+
+```{r}
+#| message: false
+#| warning: false
+
+billboard %>%
+  filter(cdr_genre %in% c("Rock","Pop","Hip Hop",
+                          "Funk/Soul","Folk/Country","Electronic/Dance")) %>%
+  ggplot(aes(x = overall_rating, 
+             y = cdr_genre, 
+             fill = cdr_genre)) +
+  geom_boxplot()+
+  labs(
+    title = "We want the funk (or soul)",
+    x = "Overall rating",
+    y = "Genre",
+    caption = "Genres according to Chris Dalla Riva and Vinnie Christopher"
+  ) +
+  theme_minimal()+
+  theme(legend.position = "none")+
+  scale_fill_brewer(palette = "Dark2")
+```
+
+## Problem 5
+
+Which `cdr_genre` had the most total weeks at number one? Which had the highest overall rating? Consider only the six genres shown in the above plot. Support your answer with a table.
+
+```{r}
+billboard %>%
+  filter(cdr_genre %in% c("Rock","Pop","Hip Hop",
+                          "Funk/Soul","Folk/Country","Electronic/Dance")) %>%
+  group_by(cdr_genre) %>% 
+  summarise(
+    total_weeks_num_one = sum(weeks_at_number_one, na.rm = TRUE),
+    average_rating = round(mean(overall_rating, na.rm = TRUE), 2)) %>% 
+  arrange(desc(total_weeks_num_one)) %>% 
+  gt() %>% 
+  cols_label(
+    cdr_genre = "Genre",
+    total_weeks_num_one = "Total weeks at #1",
+    average_rating = "Average overall rating"
+  )
+
+```
+
+## Problem 6
+
+Create a plot clearly showing the proportions of songs in each of these six main genres that feature an artist who is also a songwriter. In which genre is this most common? Note: for this problem, the `as.logical` function may be helpful. You should read about it as needed.
+
+```{r}
+billboard %>%
+  filter(cdr_genre %in% c("Rock","Pop","Hip Hop",
+                          "Funk/Soul","Folk/Country","Electronic/Dance")) %>%
+  mutate(artist_is_songwriter = as.logical(artist_is_a_songwriter)) %>% 
+  group_by(cdr_genre) %>% 
+  summarise(proportion = mean(artist_is_songwriter, na.rm = TRUE),
+            .groups = "drop") %>% 
+  ggplot(aes(x = cdr_genre,
+             y = proportion,
+             fill = cdr_genre))+
+  geom_col()+
+  labs(
+    title = "Proportion of songs where the Artist is also a Songwriter",
+    x = "Genre",
+    y = "Proportion"
+  )+
+  theme_minimal()+
+  scale_fill_brewer(palette = "Dark2")+
+  theme(legend.position = "none")
+  
+```
+
+```{r}
+billboard_6 <- billboard %>%
+  filter(cdr_genre == "Rock" |cdr_genre == "Pop" |cdr_genre == "Hip Hop" |cdr_genre == "Funk/Soul" |cdr_genre == "Folk/Country" |cdr_genre == "Electronic/Dance")
+```
+
+
+[^2]: Link: <https://www.voices.com/blog/falsetto-how-it-works/>
+
+
+[^1]:Link <https://github.com/rfordatascience/tidytuesday/tree/main/data/2025/2025-08-26>

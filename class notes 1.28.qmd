@@ -1,0 +1,42 @@
+---
+title: "class notes 1.28"
+format: html
+editor: visual
+---
+
+## 
+
+Question: How can I hide output but still have the code run? How can I have output but not see the code?
+
+Ans: use 'results' to hide output but show code and 'echo' to hide code but show output. Use 'include' to execute code but not show it. Each of this can be true or false.
+
+```{r}
+#| results: false
+#| message: false
+
+library(tidyverse)
+library(readxl)
+
+glimpse(economics)
+
+
+```
+
+As a general rule, include both code and output in math 250 assignments. So the above chuck isn't ideal from this perspective.
+
+## Single-variables plots
+
+We'll use the 'erykah' data set again.
+
+```{r}
+erykah <- read_excel("erykah.xlsx")
+```
+
+The go-to plot for a single quantitative variable is the histogram. Let's make one for 'danceability'.
+
+```{r}
+ggplot(erykah,
+               aes(x = danceability)) +
+  geom_histogram()+
+  theme_minimal()
+```

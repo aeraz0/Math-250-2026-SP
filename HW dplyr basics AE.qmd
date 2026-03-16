@@ -1,0 +1,180 @@
+---
+title: "HW dplyr basics AE"
+format: html
+author: "Alejandro Erazo"
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(gt)
+library(dplyr)
+library(nycflights13)
+head(glimpse(flights))
+
+```
+
+## Problem 1
+
+I'm selecting determined variables to make a smaller data set consisting only of destinations, carriers, and variables involving arrival/departure times and delays. 
+
+```{r}
+flights_sm <- flights %>%
+  select(dest,
+         carrier,
+         dep_time,
+         sched_dep_time,
+         dep_delay,
+         arr_time,
+         sched_arr_time,
+         arr_delay,
+         air_time)
+         
+
+glimpse(flights_sm)
+```
+
+## Problem 2 
+
+a. Find all flights that flew to Boston (BOS) or Atlanta (ATL).
+
+```{r}
+flights_sm %>% 
+  filter(dest == "BOS" | dest == "ATL") %>% 
+  glimpse()
+
+```
+
+b. Find all flights that left at least an hour late but arrived early.
+
+```{r}
+flights_sm %>% 
+  filter (dep_delay >= 60 ,
+          arr_delay < 0) %>% 
+  glimpse()
+```
+
+c. Read about the `between()` helper. Use it to find all flights that arrived between 1am and 7am, inclusive.
+
+```{r}
+flights_sm %>% 
+  filter(between(arr_time, 100, 700)) %>% 
+  glimpse()
+```
+
+## Problem 3 
+
+a. Sort `flights_sm` according to departure delay, breaking ties with arrival delay. In each case, the longest delays should be first.
+
+```{r}
+flights_sm %>% 
+  arrange(desc(dep_delay),
+          desc(arr_delay)) %>% 
+  glimpse()
+```
+
+b. Sort the set `flights_sm` so that all flights with missing departure times are first.
+
+```{r}
+flights_sm %>% 
+  arrange(desc(is.na(dep_time)), 
+               dep_time) %>% 
+  glimpse()
+```
+
+## Problem 4 
+
+Obtain a data frame showing the average departure delay for each carrier in the original flights data set and the number of `flights` they flew. What are the names of the worst three airlines according to this measure?
+
+```{r}
+carrier_delays <- flights %>% 
+  group_by(carrier) %>% 
+  summarise(
+    avg_dep_delay = mean(dep_delay)
+  ) %>% 
+  arrange(desc(avg_dep_delay))
+
+carrier_delays_named <- carrier_delays %>% 
+  left_join(airlines, by = "carrier" )
+
+worst_airlines <- carrier_delays_named %>% 
+  head(n = 3) %>% 
+  select(name)
+
+gt::gt(worst_airlines)
+```
+
+## Problem 5 
+
+Problem 5-7 refer to the `ISLR2::Carseats` data set, which we’ve considered before. This set includes simulated data for 400 locations where a specific brand of carseat is sold.
+
+Add two columns where prices have been converted from US dollars to Canadian. Add a third column showing the amount of advertising spent per individual in the population served by each store.
+
+```{r}
+library(ISLR2)
+
+usd_to_cad <- 1.35
+
+Carseats_sm <- Carseats %>%
+  mutate(
+    Price_CAD = Price * usd_to_cad,
+    CompPrice_CAD = CompPrice * usd_to_cad,
+    Ad_per_person = Advertising / (Population * 1000)
+  )
+
+Carseats_sm %>%
+  slice_head(n = 10) %>%
+  gt()
+  
+```
+
+## Problem 6 
+
+a. Using group_by and summarize, recreate the following printout as closely as possible.
+
+```{r}
+carseats_summary <- Carseats_sm %>%
+  group_by(US, 
+           ShelveLoc) %>%
+  summarize(
+    avg_price = round(mean(Price),0),
+    avg_comp_price = round(mean(CompPrice),0),
+    .groups = "keep"
+  )
+
+carseats_summary
+```
+
+## Problem 7 
+
+Hint: the dataset from problem 6 is still grouped by one of the categorical variables. You need to remove this attribute before gt will give the output you want.
+
+```{r}
+carseats_summari <- Carseats_sm %>%
+  group_by(US, ShelveLoc) %>%
+  summarize(
+    avg_price = round(mean(Price),4),
+    avg_comp_price = round(mean(CompPrice),4),
+    .groups = "keep"
+  )
+carseats_summari %>%
+  ungroup() %>%
+  gt() %>%
+  fmt_number(
+    columns = c(avg_price, avg_comp_price),
+    decimals = 4
+  )
+```
+
+## Scooby's roobies 
+
+How has scooby' use of this catchphrase "Rooby Rooby Roo" cahnged over time?
+
+
+
+
+
+

@@ -1,0 +1,85 @@
+---
+title: "Class notes 3.2"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(gt)
+
+billboard <- readr::read_csv("billboard.csv")
+```
+
+our last biton tidy data! What to do when data splits between data frames?
+
+```{r}
+band_members
+band_instruments
+```
+
+the primary tool for combining sets with common obsevations is `left_join`. Let's add instruments to the `band_menbers` set.
+
+```{r}
+band_members %>% 
+  left_join(band_instruments,
+            by = "name")#note quotes 
+```
+
+As with any mutate the rows stay the same. Columns are added or modified. Note the NA 
+mow suppose you want to add data from `band_intruments2`. 
+
+```{r}
+band_instruments2
+
+```
+
+This requieres a slightly more complicated `by` argument.
+
+```{r}
+band_members %>% 
+  left_join(band_instruments2,
+            by = c("name" = "artist"))
+```
+
+In these examples, only one column was added because the secondary data set only one column, those would also have been added.
+
+one more example: `babynames`.
+
+
+```{r}
+library(babynames)
+
+glimpse(babynames)
+```
+
+I'm also interested in `applicants`.
+
+```{r}
+glimpse(applicants)
+```
+
+the observations are identified using 2 columns `year` and `sex`.
+
+
+```{r}
+babynames %>% 
+  left_join(applicants,
+            by = c("year","sex")) %>% 
+  head()
+```
+
+I recommend always including the `by` argument. if omitted, R will use all columns with the names in common. 
+
+```{r}
+babynames %>% 
+  left_join(applicants) %>% 
+  head()
+```
+
+this is called a *natural join*. It's a good default but please dont use it.
+

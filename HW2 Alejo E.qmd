@@ -1,0 +1,91 @@
+---
+title: "HW2 Alejo.E"
+format: html
+author: "Alejandro Erazo"
+embed-resources: true
+---
+
+## Problem 1
+
+Write code to recreate the following plot as closely as possible. Note that the legend has been removed.
+
+```{r}
+#| results: false
+#| message: false
+library(tidyverse)
+install.packages("modeldata", repos = "https://cran.rstudio.com")
+
+library(modeldata)
+glimpse(attrition)
+
+```
+
+```{r}
+ggplot(attrition,
+       aes(x = MonthlyIncome,
+           y = Education,
+           fill = Education))+
+  geom_boxplot(show.legend = FALSE)+
+  labs(
+    title = "Learn to earn",
+    x = "Monthly income",
+    y = "Education"
+  ) +
+  scale_fill_brewer(palette = "Dark2")
+```
+
+## Problem 2
+
+Write code to recreate the following plot as closely as possible.
+
+```{r}
+
+ggplot(attrition,
+       aes(x = Age))+
+  geom_histogram(bins = 10,
+                 color = "dark green",
+                 fill = "light green")+
+  theme_light()
+```
+
+## Problem 3 
+
+Generate an accessible bar chart stressing the different levels of job satisfaction but also showing the relative attrition rates within each group.
+
+```{r}
+ggplot(attrition, aes(x = JobSatisfaction,
+                      fill = Attrition)) +
+  geom_bar()+
+  theme_minimal()
+```
+
+## Question 4
+
+Generate an accessible bar chart clearly comparing the different attrition rates for various levels of job satisfaction.
+
+```{r}
+ggplot(attrition, aes(x = JobSatisfaction,
+                      fill = Attrition)) +
+  geom_bar(position = "fill")+
+  theme_minimal()
+```
+
+## Question 5
+
+```{r}
+ggplot(attrition, aes(x = MonthlyIncome, 
+                      fill = EducationField)) +
+  geom_histogram(show.legend = FALSE, 
+                 bins = 20) +
+  facet_wrap(~ EducationField,
+             ncol = 2 )+
+  labs(
+    title = "Income by field",
+    x = "Monthly income",
+    y = "count",
+    caption = "Source: IBM Watson Analytics Lab"
+  ) +
+  theme_minimal()+
+  scale_fill_brewer(palette = "Dark2")
+```
+

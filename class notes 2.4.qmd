@@ -1,0 +1,33 @@
+---
+title: "Class notes 2.4"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+
+scooby <- read_excel("scooby.xlsx")
+```
+
+## Exploring Scooby 
+
+What changes have ocurred over time? imight 
+
+
+```{r}
+ggplot(scooby,
+       aes(x = date_aired,
+           y = imdb,
+           color = network))+
+  geom_point()+
+  theme_classic()+
+  scale_color_brewer(palette = "Dark2")
+  
+```
+Why are the clusters 

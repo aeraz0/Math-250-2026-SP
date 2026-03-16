@@ -1,0 +1,72 @@
+---
+title: "Class notes 2.11"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+glimpse(diamonds)
+```
+
+## Arranging observations with 'arrange()'
+
+Lets use the built-in 'penguins' set
+
+```{r}
+glimpse(penguins)
+```
+
+lets get the smallest nill lenght first
+
+```{r}
+arrange(penguins, bill_len)
+```
+
+the 'head' commandwill truncate the printout 
+
+```{r}
+head(arrange(penguins, desc(body_mass))) # reverse the order
+```
+
+We can arrange using a categorical variable too, and we can break ties using a second variable 
+
+```{r}
+arrange(penguins,
+        island, # sort alphabetically by island
+        bill_len)# break ties with bill_len
+```
+
+Multiple operations
+
+suppose we only want gentoo penguins, arrange by bill lenght, only the species and bill lenght variables. Here are two non-ideal ways to do it 
+
+```{r}
+arrange(select(filter(penguins,
+                      species == "Gentoo"),
+                species, bill_len),
+       bill_len)
+```
+
+```{r}
+penguins_gentoo <- filter(penguins,species == "Gentoo")
+penguins_gentoo_sm <- select(penguins_gentoo, species, bill_len)
+arrange(penguins_gentoo_sm, bill_len) # same output
+```
+
+```{r}
+penguins %>% 
+  filter(species == "Gentoo") %>% 
+  select(species, bill_len) %>% 
+  arrange(bill_len) # same output
+```
+
+The pippe passses the object on the left to the function on the right as the first argument. This works because all our functions have a data set as the first argument 
+
+this code can be read, "take the penguins set, filter it, then selct columns, then arrange it."
+
+Get on board with the pipe **now**. You must use it in the next homework or you will lose credit.

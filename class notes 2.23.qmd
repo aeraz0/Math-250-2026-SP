@@ -1,0 +1,91 @@
+---
+title: "Class notes 2.23"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(gt)
+
+```
+
+
+```{r}
+table1
+```
+
+```{r}
+table2
+table3 
+```
+```{r}
+relig_income %>% 
+  pivot_longer(cols = -religion, #all columns except religion
+               names_to = "income",
+               values_to = "counts") %>% 
+  head(n = 15)
+```
+
+
+```{r}
+table2
+
+```
+
+here values in the column is variable names and varibles names and values in another column are the corresponding values of those variables.Address this is with `pivot_wider`.
+
+```{r}
+table2 %>%
+  pivot_wider(id_cols = c(country, year),
+              names_from = type,
+              values_from = count)
+```
+
+the result is just `table1`.
+
+next let's fix table 5 
+
+```{r}
+table5 
+```
+
+we combine columns with `unte`.
+
+```{r}
+my_table <- table5 %>% 
+  unite(col = "year",
+        c(century,year),
+        sep = "") %>% #no separator
+  mutate(year = as.numeric(year))
+my_table
+```
+
+```{r}
+my_table %>% 
+  separate(col = rate,
+           into = c("cases",
+                    "population"),
+           sep = "/")
+```
+
+check the help file for separate for an interesting phenomenon
+
+## Alt text for plots 
+
+```{r}
+#| warning: false
+#| fig-alt: A scatterpplot Showing bill length vs body mass for 3 species of penguins. There is a positive relationship and the species groups are disting.
+ggplot(penguins,
+       aes(x = bill_len,
+           y = body_mass,
+           color = species))+
+  geom_point()+
+  scale_color_brewer(palette = "Dark2")+
+  theme_classic()
+```
+

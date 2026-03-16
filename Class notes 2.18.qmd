@@ -1,0 +1,84 @@
+---
+title: "Class notes 2.18"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(ISLR2)
+library(gt)
+
+library(readxl)
+
+scooby <- read_excel("scooby.xlsx")
+
+```
+
+## `dplyr` HW Problem 6 
+
+Using the `.by` argument 
+
+```{r}
+
+usd_to_cad <- 1.35
+
+Carseats_sm <- Carseats %>%
+  mutate(
+    Price_CAD = Price * usd_to_cad,
+    CompPrice_CAD = CompPrice * usd_to_cad,
+    Ad_per_person = Advertising / (Population * 1000)
+  )
+
+Carseats_sm %>%
+  slice_head(n = 10) %>%
+  gt()
+
+
+carseats_summary <- Carseats_sm %>%
+  group_by(US, 
+           ShelveLoc) %>%
+  summarize(
+    avg_price = round(mean(Price),0),
+    avg_comp_price = round(mean(CompPrice),0),
+    .groups = "keep"
+  )
+
+carseats_summary
+
+```
+
+## Scooby's roobies 
+
+How has scooby' use of this catchphrase "Rooby Rooby Roo" cahnged over time?
+
+```{r}
+ggplot(scooby,
+       aes(x = date_aired,
+           y = rooby_rooby_roo))+
+  geom_point()
+```
+
+to make this better lets group by year and consider the average number of roobies per episode in each year.
+
+```{r}
+rooby_by_year <- scooby %>% 
+  summarise(avg_rooby = mean(rooby_rooby_roo,
+                             na.rm = TRUE),
+            .by = year)
+gt(head(rooby_by_year))
+```
+```{r}
+ggplot(rooby_by_year,
+       aes(x = year,
+           y = avg_rooby))+
+  geom_point()+
+  geom_smooth(se = FALSE)+
+  theme_classic()
+```
+
+For A-level work, we need to include the number of episodes in each year, perhaps with a size aesthetic.

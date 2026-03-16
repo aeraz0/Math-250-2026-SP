@@ -1,0 +1,191 @@
+---
+title: "Pivoting Practice 2026 AE"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+library(gt)
+library(fivethirtyeight)
+
+airport_data_speeds <- read_excel("airport_data_speeds.xlsx")
+horror_movies <- read_csv("horror_movies.csv")
+```
+
+## Practice with pivots, plots, etc.
+
+```{r}
+airport_tidy <- airport_data_speeds %>%
+  pivot_longer(
+    cols = c(VERIZON, SPRINT, `AT&T`, `T-MOBILE`),
+    names_to = "carrier",
+    values_to = "speed")
+
+airport_tidy
+```
+
+## Problem 1
+
+Tidy the data and then recreate the following plot as closely as possible.
+
+```{r}
+airport_tidy %>%
+  ggplot(
+    aes(x = speed, 
+        y = carrier, 
+        fill = carrier))+
+  geom_boxplot()+
+  labs(
+    x = "Speed",
+    y = "Carrier")+
+  theme_minimal() +
+  theme(legend.position = "none")+
+  scale_fill_brewer(palette = "Dark2")
+
+
+```
+
+## Problem 2 
+
+Continue to use your tidied `airport_data_speeds` set. In how many of the airports in this set was Verizon the fastest? Create a table showing the number of airports at which each carrier was fastest.
+
+```{r}
+airport_tidy %>%
+  group_by(`AIRPORT CODE`) %>%
+  slice_max(order_by = speed, 
+            n = 1, 
+            with_ties = FALSE) %>%
+  ungroup() %>%
+  count(carrier, 
+        name = "times_fastest") %>%
+  arrange(desc(times_fastest)) %>% 
+  gt()
+```
+
+## Problem 3
+
+This problem uses the `drinks` data set, included in the `fivethirtyeight` package.
+
+Tidy the data and then recreate the following plot as closely as possible.
+
+```{r}
+drinks_tidy <- drinks %>%
+  filter(country %in% c("China", "Italy", "Saudi Arabia", "USA")) %>%
+  select(country, beer_servings, spirit_servings, wine_servings) %>%
+  pivot_longer(
+    cols = c(beer_servings, spirit_servings, wine_servings),
+    names_to = "alcohol_type",
+    values_to = "servings") %>%
+  mutate(alcohol_type = recode(
+      alcohol_type,
+      beer_servings = "Beer",
+      spirit_servings = "Spirits",
+      wine_servings = "Wine"))
+
+drinks_tidy
+```
+
+```{r}
+drinks_tidy %>%
+  ggplot(aes(x = country, 
+             y = servings, 
+             fill = alcohol_type))+
+  geom_col(position = "dodge")+
+  labs(
+    title = "What'll ya have?",
+    x = "Country",
+    y = "Servings",
+    fill = "Alcohol type")+
+  theme_minimal() +
+  scale_fill_brewer(palette = "Dark2")
+```
+
+## Problem 4
+
+Spend some time exploring the `horror_movies` data set and identify 3 possible research questions for your upcoming data project. Generate a plot relevant to each of these.
+```{r}
+library(lubridate)
+glimpse(horror_movies)
+```
+
+## Ratings over time 
+Has the quality of horror movies improved over time?
+
+```{r}
+ratings_year <- horror_movies %>%
+  mutate(year = year(release_date)) %>%
+  group_by(year) %>%
+  summarise(avg_rating = mean(vote_average, na.rm = TRUE))
+```
+
+```{r}
+ratings_year %>%
+  ggplot(aes(x = year, y = avg_rating)) +
+  geom_line(color = "darkgreen", linewidth = 1) +
+  labs(
+    title = "Average Horror Movie Rating Over Time",
+    x = "Year",
+    y = "Average Rating"
+  ) +
+  theme_minimal()
+```
+
+## Relationship Between Budget and Rating
+
+Do higher budget horror movies get better ratings?
+
+```{r}
+budget_rating <- horror_movies %>%
+  filter(budget > 0) %>%
+  select(budget, vote_average)
+```
+
+```{r}
+budget_rating %>%
+  ggplot(aes(x = budget, 
+             y = vote_average)) +
+  geom_point(alpha = 0.4) +
+  labs(
+    title = "Budget vs Rating for Horror Movies",
+    x = "Budget",
+    y = "Average Rating"
+  ) +
+  theme_minimal()
+```
+
+## Language of Horror Movies
+Do horror movies in different languages receive different ratings?
+
+```{r}
+language_ratings <- horror_movies %>%
+  group_by(original_language) %>%
+  summarise(
+    avg_rating = mean(vote_average, na.rm = TRUE),
+    n_movies = n()) %>%
+  filter(n_movies > 200)
+
+language_ratings
+```
+
+```{r}
+language_ratings %>%
+  ggplot(aes(x = reorder(original_language, avg_rating), 
+             y = avg_rating)) +
+  geom_col(fill = "darkgreen") +
+  coord_flip() +
+  labs(
+    title = "Average Horror Movie Rating by Language",
+    x = "Language",
+    y = "Average Rating"
+  ) +
+  theme_minimal()
+```
+
+
+

@@ -1,0 +1,88 @@
+---
+title: "Class notes 2.13"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+```
+
+Next, let's see how to add or modify columns. The primary tool is `dplyr::mutate()`
+
+. 
+```{r}
+glimpse(penguins)
+```
+
+Currently body mass is in grams. I'm ecuadorian that lives in america and demand it to be in pounds.
+
+```{r}
+penguins %>%
+  mutate(body_mass_lb = body_mass * 0.002204623) %>% 
+  head()
+```
+
+|> is also a pipe.
+
+(still an ugly print out. we could use `head`. We'll learn to make pretty tables later today or maybe Monday. Here is a slightly nicer one:)
+
+```{r}
+penguins_sm <- penguins %>%
+  mutate(body_mass_lb = body_mass * 0.002204623) %>% 
+  select(species,island,body_mass,body_mass_lb) %>% 
+  head(n = 10)
+penguins_sm
+```
+
+Naming an existing column inside of `mutate` will edit that column instead of adding a new one. 
+
+```{r}
+penguins_sm <- penguins %>%
+  mutate(body_mass_lb = body_mass * 0.002204623,
+         species = tolower(species)) %>% 
+  select(species,island,body_mass,body_mass_lb) %>% 
+  head(n = 10)
+penguins_sm
+```
+
+
+## Great tables
+
+For a small set, the best way to get a good print out is with the `gt::gt()` 
+
+```{r}
+library(gt)
+
+gt(penguins_sm)
+```
+
+## Summarizing a set 
+
+Let's return to the `diamonds` set. we already know how to get a mean(for instance).
+
+```{r}
+mean(diamonds$price) #a number (vector of lenght 1)
+```
+
+the tidyverse way:
+
+```{r}
+diamonds %>% 
+  summarize(avg_price = mean(price)) # a data frame(tibble)
+```
+
+we can do multiple summary stattistics at once
+
+```{r}
+diamonds %>% 
+  summarize(avg_price = mean(price),
+            sd_price = sd(price),
+            max_prrce = max(price)) # a data frame(tibble)
+```
+
+next time: what if we want the average price for each `cut` of diamonds?

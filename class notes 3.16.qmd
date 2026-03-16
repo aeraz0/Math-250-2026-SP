@@ -1,0 +1,37 @@
+---
+title: "Class Notes 3.16"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+library(gt)
+
+#airport_data_speeds <- read_excel("airport_data_speeds.xlsx")
+
+```
+
+
+## Version control with git 
+
+first we make sure we have git installed. type `git version` in the terminal and if necesary installed it using links on Moodle.
+
+Next, we need to introduce ourselves to git. We'll use the `usethis` package for this. Install it, then do this:
+
+```{r}
+#| eval: false
+
+library(usethis)
+
+use_git_config(user.name = "Alejo Erazo",
+               user.email = "daererazo1905@gmail.com")
+
+```
+
+Now version control is avalable to us. Go to Tools Project options project options to add version contol to the current project and track future change to it. 

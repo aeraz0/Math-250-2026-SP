@@ -1,0 +1,22 @@
+---
+title: "HW"
+format: html
+editor: visual
+embed-resources: true
+---
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+glimpse(economics)
+
+ggplot(economics, aes(x = date, y = unemploy)) +
+  geom_line() +
+  labs(
+    title = "Unemployment in the United States Over Time",
+    x = "Year",
+    y = "Number of Unemployed Persons"
+  )
+```

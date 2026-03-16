@@ -1,0 +1,93 @@
+---
+title: "class notes 1.30"
+format: html
+author: Alejandro Erazo
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+erykah <- read_excel("erykah.xlsx")
+```
+
+## Histograms and other single quantitative variable plots
+
+```{r}
+#|warning: false
+
+ggplot(erykah,
+       aes(x = danceability))+
+  geom_histogram(bins = 15)
+```
+```{r}
+#|warning: false
+
+ggplot(erykah,
+       aes(x = danceability))+
+  geom_histogram(binwidth = .1,
+                 boundary = 0,
+                 color = "dark green",
+                 fill = "light green")+
+  theme_classic()
+```
+
+```{r}
+#|warning: false
+
+ggplot(erykah,
+       aes(x = danceability))+
+  geom_freqpoly()+
+  theme_classic()
+```
+You might also wnat to check out 'geom_density' or 'geom_doplot'
+## One categorical variable
+
+Let's consider 'key_name'
+
+```{r}
+table(erykah$key_name)
+```
+The go-to plot in this case is the bar chart.
+
+```{r}
+ggplot(erykah,
+       aes(x = key_name))+
+  geom_bar() +
+  labs(x = "Key",
+       y = "Frecuency",
+       title = "Didn't cha know the key?")+
+  theme_classic()
+```
+We can change color, fill, etc just with a histogram. Additionally, we can easily reorder the bars.
+
+```{r}
+ggplot(erykah,
+       aes(x = fct_infreq(key_name)))+
+  geom_bar() +
+  theme_classic()
+```
+We also can flip the axis 
+```{r}
+ggplot(erykah,
+       aes(y = fct_infreq(key_name)))+
+  geom_bar()+
+  theme_classic()
+```
+In general, tou should avoid pie charts.
+
+## One quantitative and one categorical
+
+The go-to here is the boxplot, often with points layered on top.
+
+```{r}
+ggplot(erykah,
+       aes(x = explicit,
+           y = danceability))+
+  geom_boxplot()+
+  theme_classic()
+```
+
