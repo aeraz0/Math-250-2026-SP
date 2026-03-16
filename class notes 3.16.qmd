@@ -35,3 +35,6 @@ use_git_config(user.name = "Alejo Erazo",
 ```
 
 Now version control is avalable to us. Go to Tools Project options project options to add version contol to the current project and track future change to it. 
+
+
+Next go to the git tab and check all the foles in the project, click commit add a commnet initila commit. In this case and click commit again. Chages are track.
