@@ -1,0 +1,19 @@
+---
+title: "Class Notes 3.18"
+author: "Alejandro Erazo"
+format: html
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(readxl)
+library(gt)
+
+
+```
+
+

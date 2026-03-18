@@ -1,5 +1,5 @@
 ---
-title: "Class Notes 3.1"
+title: "Class Notes 3.18"
 author: "Alejandro Erazo"
 format: html
 embed-resources: true
